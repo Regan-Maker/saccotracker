@@ -1,0 +1,12 @@
+# Render "Blueprint": lets Render set everything up automatically from this repo.
+services:
+  - type: web
+    name: saccotracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: TREASURER_CODE               # code needed to register a new Treasurer
+        generateValue: true
+      - key: DEFAULT_TREASURER_PASSWORD   # password of the first Treasurer (T001)
+        generateValue: true
