@@ -25,6 +25,36 @@ public final class Util {
         return v;
     }
 
+    /**
+     * Cleans a phone number and returns it in international form (+256772123456),
+     * or null if it is not a valid number. Accepts 0772123456, 772123456,
+     * 256772123456, +256 772 123 456 and other international numbers (+ then 9-15 digits).
+     */
+    public static String normalizePhone(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String s = raw.replaceAll("[\\s\\-().]", "");
+        boolean plus = s.startsWith("+");
+        String d = plus ? s.substring(1) : s;
+        if (!d.matches("[0-9]+")) {
+            return null;
+        }
+        if (plus) {
+            return d.length() >= 9 && d.length() <= 15 && d.charAt(0) != '0' ? "+" + d : null;
+        }
+        if (d.startsWith("256") && d.length() == 12) {
+            return "+" + d;
+        }
+        if (d.startsWith("0") && d.length() == 10) {
+            return "+256" + d.substring(1);
+        }
+        if (d.length() == 9 && d.charAt(0) != '0') {
+            return "+256" + d;
+        }
+        return null;
+    }
+
     /** Escapes text so it is safe to place inside HTML (prevents script injection). */
     public static String esc(Object o) {
         if (o == null) {

@@ -8,6 +8,15 @@ Web version of the Java Swing SACCO tracker: same features, now in the browser a
 - **Members:** see own savings balance, contributions and loans; apply for a loan.
 - **Treasurer dashboard:** group totals, record contributions (deposits), approve/reject loan
   requests, record loan repayments, search members by name or ID.
+- **Registration forms** for Members and Treasurers, with telephone details:
+  - phone number (checked and saved in international form, e.g. `0772 123 456` → `+256772123456`),
+    optional alternative phone, email, and one account per phone number
+  - Members also give village/address and **next of kin** (name + phone)
+  - Treasurers need the authorisation code
+- **Communication:** the Treasurer sees every member's phone as a tap-to-call link and a
+  **WhatsApp** button (loan requests, contributions, repayments, search), and can search members
+  **by phone**. Members see the Treasurer's contacts under *My Profile*.
+- **My Profile** tab for everyone to update their own phone numbers, email, address and next of kin.
 - Login / Create Account, 3-strikes login lockout, passwords stored only as SHA-256 hashes.
 - No database: records live in memory in `DataStore` (ArrayLists), also saved to `sacco_data.ser`
   so data survives restarts on your own computer.

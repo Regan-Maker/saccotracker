@@ -19,8 +19,9 @@ public abstract class User implements Serializable {
 
     private final String userId;
     private final String name;
-    private final String phoneContact;
-    private final String email;
+    private String phoneContact;
+    private String alternativePhone;
+    private String email;
     private byte[] passwordHash;
 
     protected User(String userId, String name, String phoneContact, String email, byte[] passwordHash) {
@@ -36,6 +37,18 @@ public abstract class User implements Serializable {
     public String getName() { return name; }
     public String getPhoneContact() { return phoneContact; }
     public String getEmail() { return email; }
+    /** Second number to reach the person on (may be null or empty). */
+    public String getAlternativePhone() { return alternativePhone == null ? "" : alternativePhone; }
+
+    /** Updates how the person can be contacted (numbers must already be validated). */
+    public void updateContact(String phone, String alternativePhone, String email) {
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("A phone number is required.");
+        }
+        this.phoneContact = phone;
+        this.alternativePhone = alternativePhone == null ? "" : alternativePhone;
+        this.email = (email == null || email.isBlank()) ? "-" : email;
+    }
 
     // ---- password handling (only a SHA-256 hash is ever stored) -----------
     public static byte[] hashPassword(String plain) {

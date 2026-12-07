@@ -11,10 +11,24 @@ public class Member extends User {
     private final String membershipNumber;
     private double currentContributionAmount;
     private boolean membershipStatus = true;
+    private String address = "";
+    private String nextOfKinName = "";
+    private String nextOfKinPhone = "";
 
     public Member(String id, String name, String contact, String email, byte[] passwordHash, String membershipNumber) {
         super(id, name, contact, email, passwordHash);
         this.membershipNumber = membershipNumber;
+    }
+
+    public String getAddress() { return address == null ? "" : address; }
+    public String getNextOfKinName() { return nextOfKinName == null ? "" : nextOfKinName; }
+    public String getNextOfKinPhone() { return nextOfKinPhone == null ? "" : nextOfKinPhone; }
+
+    /** Village/address and next of kin, used by the Treasurer to reach the family if needed. */
+    public void updateProfile(String address, String kinName, String kinPhone) {
+        this.address = address == null ? "" : address.trim();
+        this.nextOfKinName = kinName == null ? "" : kinName.trim();
+        this.nextOfKinPhone = kinPhone == null ? "" : kinPhone.trim();
     }
 
     public String getMembershipNumber() { return membershipNumber; }

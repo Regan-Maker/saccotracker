@@ -132,6 +132,8 @@ public class Main {
                 send(ex, 200, Views.memberPage(m, q.getOrDefault("tab", "savings"), flash), null);
             } else if (path.equals("/member/apply") && post) {
                 memberApply(ex, session, m, f);
+            } else if (path.equals("/member/profile") && post) {
+                updateProfile(ex, session, m, f, "/member?tab=profile");
             } else {
                 forbiddenOrMissing(ex, user, path);
             }
@@ -139,6 +141,8 @@ public class Main {
             if (path.equals("/treasurer") && !post) {
                 send(ex, 200, Views.treasurerPage(t, q.getOrDefault("tab", "contrib"), q.get("m"),
                         q.getOrDefault("by", "name"), q.getOrDefault("q", "").trim(), flash), null);
+            } else if (post && path.equals("/treasurer/profile")) {
+                updateProfile(ex, session, t, f, "/treasurer?tab=profile");
             } else if (post && path.equals("/treasurer/contribute")) {
                 treasurerContribute(ex, session, t, f);
             } else if (post && path.equals("/treasurer/approve")) {
@@ -202,26 +206,51 @@ public class Main {
 
     private static void doRegister(HttpExchange ex, Map<String, String> f) throws IOException {
         boolean treasurer = "Treasurer".equals(f.get("type"));
-        String name = f.getOrDefault("name", "").trim();
-        String phone = f.getOrDefault("phone", "").replace(" ", "");
+        String name = f.getOrDefault("name", "").trim().replaceAll("\\s+", " ");
+        String phoneRaw = f.getOrDefault("phone", "").trim();
+        String altRaw = f.getOrDefault("altPhone", "").trim();
         String email = f.getOrDefault("email", "").trim();
+        String address = f.getOrDefault("address", "").trim();
+        String kinName = f.getOrDefault("kinName", "").trim();
+        String kinRaw = f.getOrDefault("kinPhone", "").trim();
         String pass = f.getOrDefault("regPassword", "");
         String confirm = f.getOrDefault("confirm", "");
         Map<String, String> keep = new HashMap<>();
         keep.put("type", treasurer ? "Treasurer" : "Member");
         keep.put("name", name);
-        keep.put("phone", phone);
+        keep.put("phone", phoneRaw);
+        keep.put("altPhone", altRaw);
         keep.put("email", email);
+        keep.put("address", address);
+        keep.put("kinName", kinName);
+        keep.put("kinPhone", kinRaw);
 
+        DataStore store = DataStore.get();
+        String phone = Util.normalizePhone(phoneRaw);
+        String alt = altRaw.isEmpty() ? "" : Util.normalizePhone(altRaw);
+        String kinPhone = kinRaw.isEmpty() ? "" : Util.normalizePhone(kinRaw);
         String error = null;
         if (treasurer && !Treasurer.registrationCode().equals(f.getOrDefault("code", ""))) {
             error = "Wrong authorisation code. Treasurer account not created.";
-        } else if (name.isEmpty()) {
+        } else if (name.length() < 2) {
             error = "Please enter your full name.";
-        } else if (name.length() > 80 || email.length() > 120) {
-            error = "That name or email is too long.";
-        } else if (!phone.matches("\\+?[0-9]{9,13}")) {
-            error = "Enter a valid phone number (9 to 13 digits).";
+        } else if (name.length() > 80 || email.length() > 120 || address.length() > 120 || kinName.length() > 80) {
+            error = "One of the entries is too long.";
+        } else if (phone == null) {
+            error = "Enter a valid phone number, e.g. 0772123456 or +256772123456.";
+        } else if (alt == null) {
+            error = "The alternative phone number is not valid, e.g. 0752123456.";
+        } else if (alt.equals(phone)) {
+            error = "The alternative phone must be different from your main phone.";
+        } else if (!treasurer && kinPhone == null) {
+            error = "The next of kin phone number is not valid.";
+        } else if (!treasurer && !kinRaw.isEmpty() && kinName.isEmpty()) {
+            error = "Please also enter the next of kin's name.";
+        } else if (!email.isEmpty() && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            error = "That email address does not look right.";
+        } else if (store.findByPhone(phone) != null) {
+            error = "This phone number is already registered (User ID " + store.findByPhone(phone).getUserId()
+                    + "). Please log in, or use a different number.";
         } else if (pass.length() < 6) {
             error = "Your password must have at least 6 characters.";
         } else if (!pass.equals(confirm)) {
@@ -231,25 +260,69 @@ public class Main {
             send(ex, 400, Views.loginPage(new Flash("danger", error), "register", keep), null);
             return;
         }
-        if (email.isEmpty()) {
-            email = "-";
-        }
-        DataStore store = DataStore.get();
         byte[] hash = User.hashPassword(pass);
         String id;
         if (treasurer) {
             id = store.newTreasurerId();
-            store.addTreasurer(new Treasurer(id, name, phone, email, hash, "TA-" + id.substring(1)));
+            Treasurer t = new Treasurer(id, name, phone, email.isEmpty() ? "-" : email, hash, "TA-" + id.substring(1));
+            t.updateContact(phone, alt, email);
+            store.addTreasurer(t);
         } else {
             id = store.newMemberId();
-            store.addMember(new Member(id, name, phone, email, hash, id));
+            Member m = new Member(id, name, phone, email.isEmpty() ? "-" : email, hash, id);
+            m.updateContact(phone, alt, email);
+            m.updateProfile(address, kinName, kinPhone);
+            store.addMember(m);
         }
         store.save();
         Map<String, String> next = new HashMap<>();
         next.put("userId", id);
         send(ex, 200, Views.loginPage(new Flash("success", (treasurer ? "Treasurer" : "Member")
-                + " account created for " + name + ".\nYour User ID is: " + id
-                + "\nRemember it - you need it to log in."), "login", next), null);
+                + " account created for " + name + ".\nYour User ID is: " + id + "\nPhone on record: " + phone
+                + "\nRemember your User ID - you need it to log in."), "login", next), null);
+    }
+
+    /** Lets any signed-in person change their own phone numbers, email, address and next of kin. */
+    private static void updateProfile(HttpExchange ex, Session s, User u, Map<String, String> f, String back) throws IOException {
+        DataStore store = DataStore.get();
+        String phone = Util.normalizePhone(f.getOrDefault("phone", ""));
+        String altRaw = f.getOrDefault("altPhone", "").trim();
+        String alt = altRaw.isEmpty() ? "" : Util.normalizePhone(altRaw);
+        String email = f.getOrDefault("email", "").trim();
+        String kinRaw = f.getOrDefault("kinPhone", "").trim();
+        String kinPhone = kinRaw.isEmpty() ? "" : Util.normalizePhone(kinRaw);
+        String kinName = f.getOrDefault("kinName", "").trim();
+        String address = f.getOrDefault("address", "").trim();
+        String error = null;
+        User other = phone == null ? null : store.findByPhone(phone);
+        if (phone == null) {
+            error = "Enter a valid phone number, e.g. 0772123456 or +256772123456.";
+        } else if (alt == null) {
+            error = "The alternative phone number is not valid.";
+        } else if (alt.equals(phone)) {
+            error = "The alternative phone must be different from your main phone.";
+        } else if (u instanceof Member && kinPhone == null) {
+            error = "The next of kin phone number is not valid.";
+        } else if (u instanceof Member && !kinRaw.isEmpty() && kinName.isEmpty()) {
+            error = "Please also enter the next of kin's name.";
+        } else if (!email.isEmpty() && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            error = "That email address does not look right.";
+        } else if (email.length() > 120 || address.length() > 120 || kinName.length() > 80) {
+            error = "One of the entries is too long.";
+        } else if (other != null && !other.getUserId().equals(u.getUserId())) {
+            error = "That phone number already belongs to another account.";
+        }
+        if (error != null) {
+            s.flash = new Flash("danger", error);
+        } else {
+            u.updateContact(phone, alt, email);
+            if (u instanceof Member m) {
+                m.updateProfile(address, kinName, kinPhone);
+            }
+            store.save();
+            s.flash = new Flash("success", "Your contact details were saved.\nPhone on record: " + phone);
+        }
+        redirect(ex, back, null);
     }
 
     // =====================================================================

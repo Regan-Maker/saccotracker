@@ -106,6 +106,20 @@ public class DataStore implements Serializable {
         return null;
     }
 
+    public List<Treasurer> getTreasurers() { return new ArrayList<>(treasurers); }
+
+    /** The account that already uses this phone number (any form of it), or null. */
+    public User findByPhone(String phone) {
+        String wanted = Util.normalizePhone(phone);
+        if (wanted == null) return null;
+        List<User> all = new ArrayList<>(members);
+        all.addAll(treasurers);
+        for (User u : all) {
+            if (wanted.equals(Util.normalizePhone(u.getPhoneContact()))) return u;
+        }
+        return null;
+    }
+
     public Loan findLoan(String loanId) {
         for (Loan l : loans) {
             if (l.getLoanId().equalsIgnoreCase(loanId)) return l;

@@ -92,6 +92,58 @@ public final class Views {
                 + "\" value=\"" + esc(value) + "\" " + extra + "></div>";
     }
 
+    /** A telephone input with a phone icon, a mobile number keypad and a format hint. */
+    private static String phoneField(String label, String name, String value, boolean required) {
+        return "<div class=\"mb-3\"><label class=\"form-label\" for=\"" + name + "\">" + esc(label) + "</label>"
+                + "<div class=\"input-group\"><span class=\"input-group-text\">&#9742; +256</span>"
+                + "<input class=\"form-control\" id=\"" + name + "\" name=\"" + name + "\" type=\"tel\" inputmode=\"tel\" "
+                + "placeholder=\"0772 123 456\" maxlength=\"20\" autocomplete=\"tel\" value=\"" + esc(value) + "\""
+                + (required ? " required" : "") + "></div>"
+                + "<div class=\"form-text\">Uganda: 0772123456. Other country: start with + and the country code.</div></div>";
+    }
+
+    /** A phone number as tap-to-call link plus a WhatsApp button (phones open the dialler / WhatsApp). */
+    static String contactLinks(String phone) {
+        String n = Util.normalizePhone(phone);
+        if (n == null) {
+            return phone == null || phone.isBlank() || phone.equals("-") ? "-" : esc(phone);
+        }
+        return "<a href=\"tel:" + n + "\" class=\"text-decoration-none\">" + esc(n) + "</a> "
+                + "<a class=\"badge bg-success text-decoration-none\" target=\"_blank\" rel=\"noopener\" href=\"https://wa.me/"
+                + n.substring(1) + "\">WhatsApp</a>";
+    }
+
+    /** "My Profile" tab: shows and edits the signed-in person's contact details. */
+    private static void profileTab(StringBuilder b, User u, String action) {
+        boolean member = u instanceof Member;
+        Member m = member ? (Member) u : null;
+        b.append("<div class=\"row g-3\"><div class=\"col-12 col-lg-7\"><div class=\"card\"><div class=\"card-body p-4\">")
+         .append("<h2 class=\"h5\">My Contact Details</h2><p class=\"text-muted small\">User ID: <b>").append(esc(u.getUserId()))
+         .append("</b> &middot; ").append(esc(u.getName())).append("</p>")
+         .append(post(action,
+                 phoneField("Phone number", "phone", u.getPhoneContact(), true)
+                 + phoneField("Alternative phone (optional)", "altPhone", u.getAlternativePhone(), false)
+                 + field("Email (optional)", "email", "email", "-".equals(u.getEmail()) ? "" : u.getEmail(), "maxlength=\"120\"")
+                 + (member ? field("Home village / address (optional)", "address", "text", m.getAddress(), "maxlength=\"120\"")
+                     + field("Next of kin name", "kinName", "text", m.getNextOfKinName(), "maxlength=\"80\"")
+                     + phoneField("Next of kin phone", "kinPhone", m.getNextOfKinPhone(), false) : "")
+                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Save Changes</button>", ""))
+         .append("</div></div></div>");
+        if (member) {
+            b.append("<div class=\"col-12 col-lg-5\"><div class=\"card\"><div class=\"card-body p-4\"><h2 class=\"h5\">Contact the Treasurer</h2>")
+             .append("<p class=\"text-muted small\">Call or message for contributions, loans or any question.</p><ul class=\"list-unstyled mb-0\">");
+            for (Treasurer t : DataStore.get().getTreasurers()) {
+                b.append("<li class=\"mb-2\"><b>").append(esc(t.getName())).append("</b><br>").append(contactLinks(t.getPhoneContact()));
+                if (!t.getAlternativePhone().isEmpty()) {
+                    b.append("<br>").append(contactLinks(t.getAlternativePhone()));
+                }
+                b.append("</li>");
+            }
+            b.append("</ul></div></div></div>");
+        }
+        b.append("</div>");
+    }
+
     private static String post(String action, String inner, String attrs) {
         return "<form method=\"post\" action=\"" + action + "\" " + attrs + ">" + inner + "</form>";
     }
@@ -124,18 +176,30 @@ public final class Views {
 
         b.append("<div class=\"tab-pane fade").append(reg ? " show active" : "").append("\" id=\"pane-register\">")
          .append(post("/register",
-                 "<div class=\"mb-3\"><label class=\"form-label\" for=\"type\">Account type</label>"
-                 + "<select class=\"form-select\" id=\"type\" name=\"type\" onchange=\"document.getElementById('codeBox').classList.toggle('d-none', this.value!=='Treasurer')\">"
+                 "<div class=\"mb-3\"><label class=\"form-label\" for=\"type\">I am registering as</label>"
+                 + "<select class=\"form-select\" id=\"type\" name=\"type\" onchange=\"toggleType(this.value)\">"
                  + "<option" + ("Member".equals(type) ? " selected" : "") + ">Member</option>"
                  + "<option" + ("Treasurer".equals(type) ? " selected" : "") + ">Treasurer</option></select></div>"
-                 + field("Full name", "name", "text", v.getOrDefault("name", ""), "required autocomplete=\"name\"")
-                 + field("Phone contact (e.g. 0772123456)", "phone", "tel", v.getOrDefault("phone", ""), "required autocomplete=\"tel\"")
-                 + field("Email (optional)", "email", "email", v.getOrDefault("email", ""), "autocomplete=\"email\"")
+                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3\">Personal details</h3>"
+                 + field("Full name", "name", "text", v.getOrDefault("name", ""), "required maxlength=\"80\" autocomplete=\"name\"")
+                 + field("Email (optional)", "email", "email", v.getOrDefault("email", ""), "maxlength=\"120\" autocomplete=\"email\"")
+                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Telephone (so the SACCO can reach you)</h3>"
+                 + phoneField("Phone number", "phone", v.getOrDefault("phone", ""), true)
+                 + phoneField("Alternative phone (optional)", "altPhone", v.getOrDefault("altPhone", ""), false)
+                 + "<div id=\"memberBox\" class=\"" + ("Treasurer".equals(type) ? "d-none" : "") + "\">"
+                 + field("Home village / address (optional)", "address", "text", v.getOrDefault("address", ""), "maxlength=\"120\"")
+                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Next of kin (optional)</h3>"
+                 + field("Next of kin name", "kinName", "text", v.getOrDefault("kinName", ""), "maxlength=\"80\"")
+                 + phoneField("Next of kin phone", "kinPhone", v.getOrDefault("kinPhone", ""), false) + "</div>"
+                 + "<div id=\"codeBox\" class=\"" + ("Treasurer".equals(type) ? "" : "d-none") + "\">"
+                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Treasurer authorisation</h3>"
+                 + field("Treasurer authorisation code", "code", "password", "", "autocomplete=\"off\"") + "</div>"
+                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Password</h3>"
                  + field("Password (min 6 characters)", "regPassword", "password", "", "required minlength=\"6\" autocomplete=\"new-password\"")
                  + field("Confirm password", "confirm", "password", "", "required minlength=\"6\" autocomplete=\"new-password\"")
-                 + "<div id=\"codeBox\" class=\"" + ("Treasurer".equals(type) ? "" : "d-none") + "\">"
-                 + field("Treasurer authorisation code", "code", "password", "", "autocomplete=\"off\"") + "</div>"
-                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Create Account</button>", ""))
+                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Create Account</button>"
+                 + "<script>function toggleType(t){var tr=t==='Treasurer';document.getElementById('codeBox').classList.toggle('d-none',!tr);"
+                 + "document.getElementById('memberBox').classList.toggle('d-none',tr);}</script>", ""))
          .append("</div></div></div></div></div></div>");
         return layout("Login", null, flash, b.toString());
     }
@@ -155,7 +219,7 @@ public final class Views {
          .append(stat("OUTSTANDING LOAN", money(outstanding), "#F2B705"))
          .append(stat("MEMBERSHIP", m.isMembershipActive() ? "Active" : "Inactive", "#2563EB"))
          .append("</div>")
-         .append(tabs("/member", tab, new String[][] {{"savings", "My Savings"}, {"loans", "My Loans"}, {"apply", "Apply for a Loan"}}));
+         .append(tabs("/member", tab, new String[][] {{"savings", "My Savings"}, {"loans", "My Loans"}, {"apply", "Apply for a Loan"}, {"profile", "My Profile"}}));
 
         if ("loans".equals(tab)) {
             List<Loan> loans = store.loansFor(id);
@@ -172,6 +236,8 @@ public final class Views {
                  .append("</td></tr>");
             }
             b.append("</tbody></table></div>");
+        } else if ("profile".equals(tab)) {
+            profileTab(b, m, "/member/profile");
         } else if ("apply".equals(tab)) {
             b.append("<div class=\"card\" style=\"max-width:520px\"><div class=\"card-body p-4\"><h2 class=\"h5\">Loan Application</h2>")
              .append("<p class=\"text-muted small\">Group rules: <b>").append((int) Math.round(Loan.DEFAULT_INTEREST_RATE * 100))
@@ -225,12 +291,13 @@ public final class Views {
          .append(stat("PENDING REQUESTS", String.valueOf(pending.size()), "#C0392B"))
          .append("</div>")
          .append(tabs("/treasurer", tab, new String[][] {{"contrib", "Record Contribution"}, {"requests", "Loan Requests"},
-             {"repay", "Loan Repayment"}, {"search", "Search Members"}}));
+             {"repay", "Loan Repayment"}, {"search", "Search Members"}, {"profile", "My Profile"}}));
 
         switch (tab) {
             case "requests" -> requestsTab(b, t, pending);
             case "repay" -> repayTab(b, store, selectedMember);
             case "search" -> searchTab(b, t, searchBy, q);
+            case "profile" -> profileTab(b, t, "/treasurer/profile");
             default -> contribTab(b, store, selectedMember);
         }
         return layout("Treasurer Dashboard", t, flash, b.toString());
@@ -266,7 +333,8 @@ public final class Views {
             return;
         }
         b.append(memberSelect(store, "contrib", m.getUserId()))
-         .append("<p class=\"text-muted small\">Current savings: ").append(esc(money(m.getCurrentContributionAmount()))).append("</p>")
+         .append("<p class=\"text-muted small\">Current savings: ").append(esc(money(m.getCurrentContributionAmount())))
+         .append("<br>Phone: ").append(contactLinks(m.getPhoneContact())).append("</p>")
          .append(post("/treasurer/contribute",
                  "<input type=\"hidden\" name=\"member\" value=\"" + esc(m.getUserId()) + "\">"
                  + field("Contribution amount (UGX)", "amount", "text", "", "required inputmode=\"decimal\"")
@@ -278,9 +346,9 @@ public final class Views {
         DataStore store = DataStore.get();
         b.append("<p class=\"text-muted\">Approve (issue) or reject each request below.</p>")
          .append("<div class=\"table-responsive card\"><table class=\"table table-striped align-middle mb-0\"><thead><tr>")
-         .append("<th>Loan ID</th><th>Member</th><th>Amount Requested</th><th>Member Savings</th><th>3x Savings Guideline</th><th>Applied</th><th>Action</th></tr></thead><tbody>");
+         .append("<th>Loan ID</th><th>Member</th><th>Phone</th><th>Amount Requested</th><th>Member Savings</th><th>3x Savings Guideline</th><th>Applied</th><th>Action</th></tr></thead><tbody>");
         if (pending.isEmpty()) {
-            b.append("<tr><td colspan=\"7\" class=\"text-center text-muted py-4\">No pending loan requests.</td></tr>");
+            b.append("<tr><td colspan=\"8\" class=\"text-center text-muted py-4\">No pending loan requests.</td></tr>");
         }
         for (Loan l : pending) {
             Member m = store.findMemberById(l.getMemberId());
@@ -290,6 +358,7 @@ public final class Views {
                     + money(l.getPrincipalAmount()) + ", which is more than " + Treasurer.LOAN_TO_SAVINGS_MULTIPLE
                     + "x their savings (" + money(limit) + "). Approve anyway?')" : "return confirm('Approve loan " + l.getLoanId() + "?')";
             b.append("<tr><td>").append(esc(l.getLoanId())).append("</td><td>").append(esc(m.getName() + " (" + m.getUserId() + ")"))
+             .append("</td><td>").append(contactLinks(m.getPhoneContact()))
              .append("</td><td>").append(esc(money(l.getPrincipalAmount()))).append(over ? " <span class=\"badge bg-danger\">above guideline</span>" : "")
              .append("</td><td>").append(esc(money(m.getCurrentContributionAmount()))).append("</td><td>").append(esc(money(limit)))
              .append("</td><td>").append(l.getApplicationDate()).append("</td><td><div class=\"d-flex gap-2\">")
@@ -311,7 +380,8 @@ public final class Views {
             return;
         }
         Loan l = store.activeLoanFor(m.getUserId());
-        b.append(memberSelect(store, "repay", m.getUserId()));
+        b.append(memberSelect(store, "repay", m.getUserId()))
+         .append("<p class=\"text-muted small\">Phone: ").append(contactLinks(m.getPhoneContact())).append("</p>");
         if (l == null) {
             b.append("<pre class=\"info mb-0\">").append(esc(m.getName() + " has no active loan.")).append("</pre>");
         } else {
@@ -333,9 +403,21 @@ public final class Views {
 
     private static void searchTab(StringBuilder b, Treasurer t, String by, String q) {
         boolean byId = "id".equals(by);
+        boolean byPhone = "phone".equals(by);
         List<Member> results = new java.util.ArrayList<>();
         String note;
-        if (byId) {
+        if (byPhone) {
+            String want = q.replaceAll("[^0-9]", "");
+            String wantNo0 = want.startsWith("0") ? want.substring(1) : want;
+            for (Member m : DataStore.get().getMembers()) {
+                String have = String.valueOf(Util.normalizePhone(m.getPhoneContact())).replaceAll("[^0-9]", "");
+                String alt = String.valueOf(Util.normalizePhone(m.getAlternativePhone())).replaceAll("[^0-9]", "");
+                if (!wantNo0.isEmpty() && (have.contains(wantNo0) || alt.contains(wantNo0))) {
+                    results.add(m);
+                }
+            }
+            note = want.isEmpty() ? "Type part of a phone number, e.g. 772123." : results.size() + " member(s) found.";
+        } else if (byId) {
             String digits = q.toUpperCase().replace("M", "").trim();
             try {
                 Member m = t.searchMember(Integer.parseInt(digits));      // overload #2: int id
@@ -354,17 +436,21 @@ public final class Views {
         b.append("<form method=\"get\" action=\"/treasurer\" class=\"row g-2 mb-2\"><input type=\"hidden\" name=\"tab\" value=\"search\">")
          .append("<div class=\"col-12 col-sm-auto\"><select class=\"form-select\" name=\"by\">")
          .append("<option value=\"name\"").append(byId ? "" : " selected").append(">By name</option>")
-         .append("<option value=\"id\"").append(byId ? " selected" : "").append(">By member ID</option></select></div>")
+         .append("<option value=\"id\"").append(byId ? " selected" : "").append(">By member ID</option>")
+         .append("<option value=\"phone\"").append(byPhone ? " selected" : "").append(">By phone</option></select></div>")
          .append("<div class=\"col\"><input class=\"form-control\" name=\"q\" value=\"").append(esc(q))
          .append("\" placeholder=\"Name or member ID\"></div>")
          .append("<div class=\"col-12 col-sm-auto\"><button class=\"btn btn-sacco w-100\">Search</button></div></form>")
          .append("<p class=\"text-muted small\">").append(esc(note)).append("</p>")
          .append("<div class=\"table-responsive card\"><table class=\"table table-striped table-hover mb-0\"><thead><tr>")
-         .append("<th>Member ID</th><th>Name</th><th>Phone</th><th>Savings</th><th>Loan Owed</th><th>Membership</th></tr></thead><tbody>");
+         .append("<th>Member ID</th><th>Name</th><th>Phone</th><th>Alternative Phone</th><th>Next of Kin</th><th>Savings</th><th>Loan Owed</th><th>Membership</th></tr></thead><tbody>");
         DataStore store = DataStore.get();
         for (Member m : results) {
             b.append("<tr><td>").append(esc(m.getUserId())).append("</td><td>").append(esc(m.getName())).append("</td><td>")
-             .append(esc(m.getPhoneContact())).append("</td><td>").append(esc(money(m.getCurrentContributionAmount())))
+             .append(contactLinks(m.getPhoneContact())).append("</td><td>")
+             .append(m.getAlternativePhone().isEmpty() ? "-" : contactLinks(m.getAlternativePhone())).append("</td><td>")
+             .append(m.getNextOfKinName().isEmpty() ? "-" : esc(m.getNextOfKinName()) + (m.getNextOfKinPhone().isEmpty() ? "" : " " + contactLinks(m.getNextOfKinPhone())))
+             .append("</td><td>").append(esc(money(m.getCurrentContributionAmount())))
              .append("</td><td>").append(esc(money(store.outstandingFor(m.getUserId())))).append("</td><td>")
              .append(m.isMembershipActive() ? "Active" : "Inactive").append("</td></tr>");
         }
