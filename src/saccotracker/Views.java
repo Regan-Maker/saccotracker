@@ -26,36 +26,32 @@ public final class Views {
          .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
          .append("<title>").append(esc(title)).append(" · SACCO Tracker</title>")
          .append("<link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" rel=\"stylesheet\">")
+         .append("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap\" rel=\"stylesheet\">")
          .append("<style>")
-         .append(":root{--sacco:#0B6E4F;--sacco-dark:#084C37;--gold:#F2B705;}")
-         .append("body{background:#F3F6F5;color:#1F2933;}")
-         .append(".navbar{background:var(--sacco);} .navbar-brand{font-weight:700;letter-spacing:.3px;}")
-         .append(".btn-sacco{background:var(--sacco);border-color:var(--sacco);color:#fff;}")
-         .append(".btn-sacco:hover{background:var(--sacco-dark);border-color:var(--sacco-dark);color:#fff;}")
-         .append(".btn-gold{background:var(--gold);border-color:var(--gold);color:#1F2933;font-weight:600;}")
-         .append(".stat{border:0;border-left:6px solid var(--sacco);box-shadow:0 1px 3px rgba(0,0,0,.08);}")
-         .append(".stat .label{font-size:.72rem;letter-spacing:.8px;color:#6B7780;font-weight:600;}")
-         .append(".stat .value{font-size:1.35rem;font-weight:700;}")
-         .append(".nav-pills .nav-link{color:var(--sacco);} .nav-pills .nav-link.active{background:var(--sacco);}")
-         .append(".nav-tabs .nav-link{color:var(--sacco);} .nav-tabs .nav-link.active{color:#1F2933;font-weight:600;}")
-         .append(".table thead th{background:var(--sacco);color:#fff;white-space:nowrap;border:0;}")
-         .append(".table td{white-space:nowrap;} .form-label{font-size:.75rem;font-weight:600;letter-spacing:.6px;color:#6B7780;}")
-         .append(".card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08);}")
-         .append("pre.info{background:#F0F7F4;border-radius:.4rem;padding:.8rem 1rem;margin:0;white-space:pre-wrap;}")
+         .append(":root{--sacco:#12715B;--sacco-dark:#0A503F;--sacco-soft:#EAF5F1;--gold:#F4C95D;--ink:#17251F;--muted:#718078;--line:#DFE7E3;--canvas:#F4F7F5}")
+         .append("*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:'DM Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}")
+         .append("h1,h2,h3,.brand{font-family:'Manrope','DM Sans',sans-serif}.navbar{height:72px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(23,37,31,.04)}.navbar-brand{color:var(--ink)!important;font-weight:800;letter-spacing:-.4px}.brand-mark{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:10px;border-radius:12px;background:var(--sacco);color:#fff;font-size:18px}.navbar-text{color:var(--muted)!important;font-size:.88rem}")
+         .append("main.container{max-width:1180px}.btn-sacco{background:var(--sacco);border-color:var(--sacco);color:#fff;border-radius:10px;font-weight:700;padding:.65rem 1rem}.btn-sacco:hover,.btn-sacco:focus{background:var(--sacco-dark);border-color:var(--sacco-dark);color:#fff}.btn-gold{background:var(--gold);border-color:var(--gold);color:#503D10;border-radius:9px;font-weight:700}.btn-outline-secondary{border-radius:9px;border-color:var(--line)}")
+         .append(".page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px}.page-heading h1{margin:0;font-size:1.65rem;letter-spacing:-.6px}.page-heading p{margin:5px 0 0;color:var(--muted)}")
+         .append(".stat{border:0;border-radius:16px;box-shadow:0 8px 24px rgba(23,37,31,.055);overflow:hidden}.stat:before{content:'';display:block;height:4px;background:var(--accent,#12715B)}.stat .card-body{padding:18px!important}.stat .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:800}.stat .value{font-family:'Manrope',sans-serif;font-size:1.28rem;font-weight:800;margin-top:5px}")
+         .append(".nav-pills{gap:6px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:6px}.nav-pills .nav-link{color:#5D6C64;border-radius:9px;font-size:.86rem;font-weight:700;padding:.55rem .8rem}.nav-pills .nav-link.active{background:var(--sacco)!important;color:#fff!important}.nav-tabs{border-bottom:0}.nav-tabs .nav-link{border:0;color:var(--muted);font-weight:700}.nav-tabs .nav-link.active{color:var(--sacco);border-bottom:3px solid var(--sacco)}")
+         .append(".card{border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(23,37,31,.045)}.form-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.55px;color:#69786F}.form-control,.form-select{border:1px solid var(--line);border-radius:10px;min-height:44px;font-size:.92rem}.form-control:focus,.form-select:focus{border-color:#78AC9C;box-shadow:0 0 0 .2rem rgba(18,113,91,.10)}.input-group-text{border-radius:10px 0 0 10px;border-color:var(--line);background:#F8FAF9}")
+         .append(".table-responsive{border-radius:16px}.table{margin:0}.table thead th{background:#EDF3F0;color:#536158;font-size:.72rem;text-transform:uppercase;letter-spacing:.55px;white-space:nowrap;border-bottom:1px solid var(--line);padding:.85rem 1rem}.table td{white-space:nowrap;padding:.85rem 1rem;border-color:#EDF1EF;vertical-align:middle}.table tbody tr:hover{background:#F8FBFA}.badge{border-radius:999px;padding:.42em .68em}.alert{border:0;border-radius:12px}.alert-danger{background:#FDECEC}.alert-success{background:#EAF7F1}pre.info{background:var(--sacco-soft);border-radius:12px;padding:1rem;margin:0;white-space:pre-wrap}")
+         .append(".auth-shell{min-height:calc(100vh - 72px);display:grid;place-items:center}.auth-card{border:1px solid var(--line);border-radius:20px;overflow:hidden}.auth-aside{background:linear-gradient(145deg,var(--sacco-dark),var(--sacco));color:#fff;padding:42px}.auth-aside h2{font-size:2rem;line-height:1.12}.auth-aside p{color:#D8EEE7}.auth-aside .feature{border-top:1px solid rgba(255,255,255,.16);padding:12px 0;font-size:.88rem}.auth-content{padding:36px}")
+         .append("@media(max-width:767px){.navbar{height:64px}.navbar-text{display:none}.page-heading{align-items:flex-start}.page-heading h1{font-size:1.35rem}main.container{padding-left:16px;padding-right:16px}.auth-shell{min-height:calc(100vh - 64px);padding:18px 0}.auth-aside{display:none}.auth-content{padding:24px 20px}.nav-pills{border-radius:0;border-left:0;border-right:0}.stat .value{font-size:1.05rem}.stat .card-body{padding:14px!important}}")
          .append("</style></head><body>");
 
-        h.append("<nav class=\"navbar navbar-dark navbar-expand-md\"><div class=\"container\">")
-         .append("<a class=\"navbar-brand\" href=\"/\">SACCO Tracker</a>")
-         .append("<button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#nav\" ")
+        h.append("<nav class=\"navbar navbar-expand-md\"><div class=\"container\">")
+         .append("<a class=\"navbar-brand d-flex align-items-center\" href=\"/\"><span class=\"brand-mark\">S</span>SACCO Tracker</a>")
+         .append("<button class=\"navbar-toggler border-0\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#nav\" ")
          .append("aria-controls=\"nav\" aria-expanded=\"false\" aria-label=\"Toggle menu\"><span class=\"navbar-toggler-icon\"></span></button>")
          .append("<div class=\"collapse navbar-collapse\" id=\"nav\">");
         if (user != null) {
-            h.append("<span class=\"navbar-text text-white ms-md-auto me-md-3 py-2\">")
-             .append(esc(user.getName())).append(" &middot; ").append(esc(user.getUserId())).append("</span>")
-             .append("<form method=\"post\" action=\"/logout\" class=\"d-flex\">")
-             .append("<button class=\"btn btn-gold btn-sm\" type=\"submit\">Logout</button></form>");
+            h.append("<div class=\"ms-md-auto d-flex align-items-center gap-3 py-2 py-md-0\"><span class=\"navbar-text text-end\"><b class=\"d-block\">")
+             .append(esc(user.getName())).append("</b>").append(esc(user.getUserId())).append("</span>")
+             .append("<form method=\"post\" action=\"/logout\"><button class=\"btn btn-gold btn-sm\" type=\"submit\">Sign out</button></form></div>");
         } else {
-            h.append("<span class=\"navbar-text text-white-50 ms-md-auto\">Village Savings &amp; Loan Association</span>");
+            h.append("<span class=\"navbar-text ms-md-auto\">Village Savings &amp; Loan Association</span>");
         }
         h.append("</div></div></nav><main class=\"container py-4\">");
         if (flash != null) {
@@ -64,14 +60,14 @@ public final class Views {
              .append("<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Close\"></button></div>");
         }
         h.append(body)
-         .append("</main><footer class=\"text-center text-muted small pb-4\">Your records are private: members see only their own balances.</footer>")
+         .append("</main><footer class=\"text-center text-muted small pb-4\">Secure access · SACCO Tracker</footer>")
          .append("<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js\"></script>")
          .append("</body></html>");
         return h.toString();
     }
 
     private static String stat(String label, String value, String colour) {
-        return "<div class=\"col\"><div class=\"card stat h-100\" style=\"border-left-color:" + colour + "\">"
+        return "<div class=\"col\"><div class=\"card stat h-100\" style=\"--accent:" + colour + "\">"
                 + "<div class=\"card-body py-3\"><div class=\"label\">" + esc(label) + "</div>"
                 + "<div class=\"value\">" + esc(value) + "</div></div></div></div>";
     }
@@ -123,7 +119,7 @@ public final class Views {
          .append(post(action,
                  phoneField("Phone number", "phone", u.getPhoneContact(), true)
                  + phoneField("Alternative phone (optional)", "altPhone", u.getAlternativePhone(), false)
-                 + field("Email (optional)", "email", "email", "-".equals(u.getEmail()) ? "" : u.getEmail(), "maxlength=\"120\"")
+                 + field("Email for password recovery", "email", "email", "-".equals(u.getEmail()) ? "" : u.getEmail(), "required maxlength=\"120\" autocomplete=\"email\"")
                  + (member ? field("Home village / address (optional)", "address", "text", m.getAddress(), "maxlength=\"120\"")
                      + field("Next of kin name", "kinName", "text", m.getNextOfKinName(), "maxlength=\"80\"")
                      + phoneField("Next of kin phone", "kinPhone", m.getNextOfKinPhone(), false) : "")
@@ -155,53 +151,93 @@ public final class Views {
         boolean reg = "register".equals(activeTab);
         String type = v.getOrDefault("type", "Member");
         StringBuilder b = new StringBuilder();
-        b.append("<div class=\"text-center mb-4\"><h1 class=\"h3 fw-bold\" style=\"color:var(--sacco)\">SACCO Member &amp; Loan Tracker</h1>")
-         .append("<div class=\"text-muted\">Village Savings &amp; Loan Association &middot; Bishop Stuart University</div></div>")
-         .append("<div class=\"row justify-content-center\"><div class=\"col-12 col-md-8 col-lg-6\"><div class=\"card\"><div class=\"card-body p-4\">")
-         .append("<h2 class=\"h5 mb-3\">Welcome</h2>")
-         .append("<ul class=\"nav nav-tabs mb-3\" role=\"tablist\">")
+        b.append("<div class=\"auth-shell\"><div class=\"container px-0\"><div class=\"row g-0 justify-content-center\"><div class=\"col-12 col-lg-10 col-xl-9\"><div class=\"card auth-card\"><div class=\"row g-0\">")
+         .append("<div class=\"col-md-5 auth-aside d-none d-md-block\"><div class=\"brand-mark mb-4\" style=\"background:#fff;color:var(--sacco)\">S</div>")
+         .append("<h2>Build savings.<br>Grow together.</h2><p class=\"mt-3 mb-4\">One simple place to track member contributions, savings and loans.</p>")
+         .append("<div class=\"feature\">&#10003;&nbsp;&nbsp; Clear savings and loan records</div>")
+         .append("<div class=\"feature\">&#10003;&nbsp;&nbsp; Secure member and treasurer access</div>")
+         .append("<div class=\"feature\">&#10003;&nbsp;&nbsp; Mobile-friendly member tools</div></div>")
+         .append("<div class=\"col-md-7 auth-content\"><h1 class=\"h4 mb-1\">Welcome to SACCO Tracker</h1><p class=\"text-muted small mb-4\">Sign in or create your account</p>")
+         .append("<ul class=\"nav nav-tabs mb-4\" role=\"tablist\">")
          .append("<li class=\"nav-item\"><button class=\"nav-link").append(reg ? "" : " active")
-         .append("\" data-bs-toggle=\"tab\" data-bs-target=\"#pane-login\" type=\"button\">Login</button></li>")
+         .append("\" data-bs-toggle=\"tab\" data-bs-target=\"#pane-login\" type=\"button\">Sign in</button></li>")
          .append("<li class=\"nav-item\"><button class=\"nav-link").append(reg ? " active" : "")
-         .append("\" data-bs-toggle=\"tab\" data-bs-target=\"#pane-register\" type=\"button\">Create Account</button></li></ul>")
-         .append("<div class=\"tab-content\">");
-
-        b.append("<div class=\"tab-pane fade").append(reg ? "" : " show active").append("\" id=\"pane-login\">")
+         .append("\" data-bs-toggle=\"tab\" data-bs-target=\"#pane-register\" type=\"button\">Create account</button></li></ul>")
+         .append("<div class=\"tab-content\"><div class=\"tab-pane fade").append(reg ? "" : " show active").append("\" id=\"pane-login\">")
          .append(post("/login",
                  field("User ID", "userId", "text", v.getOrDefault("userId", ""), "required autocomplete=\"username\" autocapitalize=\"characters\"")
                  + field("Password", "password", "password", "", "required autocomplete=\"current-password\"")
-                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Login</button>"
-                 + "<div class=\"form-text mt-3\">First time? Treasurer demo login: <b>T001</b> / <b>treasurer123</b></div>", ""))
-         .append("</div>");
-
-        b.append("<div class=\"tab-pane fade").append(reg ? " show active" : "").append("\" id=\"pane-register\">")
+                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Sign in</button>"
+                 + "<div class=\"text-end mt-3\"><a class=\"small\" href=\"/forgot-password\">Forgot your password?</a></div>", ""))
+         .append("</div><div class=\"tab-pane fade").append(reg ? " show active" : "").append("\" id=\"pane-register\">")
          .append(post("/register",
-                 "<div class=\"mb-3\"><label class=\"form-label\" for=\"type\">I am registering as</label>"
+                 "<div class=\"mb-3\"><label class=\"form-label\" for=\"type\">Account type</label>"
                  + "<select class=\"form-select\" id=\"type\" name=\"type\" onchange=\"toggleType(this.value)\">"
                  + "<option" + ("Member".equals(type) ? " selected" : "") + ">Member</option>"
                  + "<option" + ("Treasurer".equals(type) ? " selected" : "") + ">Treasurer</option></select></div>"
-                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3\">Personal details</h3>"
+                 + "<h3 class=\"h6 text-muted border-bottom pb-2 mb-3\">Personal details</h3>"
                  + field("Full name", "name", "text", v.getOrDefault("name", ""), "required maxlength=\"80\" autocomplete=\"name\"")
-                 + field("Email (optional)", "email", "email", v.getOrDefault("email", ""), "maxlength=\"120\" autocomplete=\"email\"")
-                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Telephone (so the SACCO can reach you)</h3>"
+                 + field("Email for password recovery", "email", "email", v.getOrDefault("email", ""), "required maxlength=\"120\" autocomplete=\"email\"")
+                 + "<h3 class=\"h6 text-muted border-bottom pb-2 mb-3 mt-4\">Contact details</h3>"
                  + phoneField("Phone number", "phone", v.getOrDefault("phone", ""), true)
                  + phoneField("Alternative phone (optional)", "altPhone", v.getOrDefault("altPhone", ""), false)
                  + "<div id=\"memberBox\" class=\"" + ("Treasurer".equals(type) ? "d-none" : "") + "\">"
                  + field("Home village / address (optional)", "address", "text", v.getOrDefault("address", ""), "maxlength=\"120\"")
-                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Next of kin (optional)</h3>"
+                 + "<h3 class=\"h6 text-muted border-bottom pb-2 mb-3 mt-4\">Next of kin (optional)</h3>"
                  + field("Next of kin name", "kinName", "text", v.getOrDefault("kinName", ""), "maxlength=\"80\"")
                  + phoneField("Next of kin phone", "kinPhone", v.getOrDefault("kinPhone", ""), false) + "</div>"
                  + "<div id=\"codeBox\" class=\"" + ("Treasurer".equals(type) ? "" : "d-none") + "\">"
-                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Treasurer authorisation</h3>"
-                 + field("Treasurer authorisation code", "code", "password", "", "autocomplete=\"off\"") + "</div>"
-                 + "<h3 class=\"h6 text-muted border-bottom pb-1 mb-3 mt-4\">Password</h3>"
-                 + field("Password (min 6 characters)", "regPassword", "password", "", "required minlength=\"6\" autocomplete=\"new-password\"")
-                 + field("Confirm password", "confirm", "password", "", "required minlength=\"6\" autocomplete=\"new-password\"")
-                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Create Account</button>"
-                 + "<script>function toggleType(t){var tr=t==='Treasurer';document.getElementById('codeBox').classList.toggle('d-none',!tr);"
-                 + "document.getElementById('memberBox').classList.toggle('d-none',tr);}</script>", ""))
-         .append("</div></div></div></div></div></div>");
+                 + "<h3 class=\"h6 text-muted border-bottom pb-2 mb-3 mt-4\">Treasurer authorisation</h3>"
+                 + field("Authorisation code", "code", "password", "", "autocomplete=\"off\"") + "</div>"
+                 + "<h3 class=\"h6 text-muted border-bottom pb-2 mb-3 mt-4\">Password</h3>"
+                 + field("Password (6–128 characters)", "regPassword", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                 + field("Confirm password", "confirm", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Create account</button>"
+                 + "<script>function toggleType(t){var tr=t==='Treasurer';document.getElementById('codeBox').classList.toggle('d-none',!tr);document.getElementById('memberBox').classList.toggle('d-none',tr);}</script>", ""))
+         .append("</div></div></div></div></div></div></div></div></div>");
         return layout("Login", null, flash, b.toString());
+    }
+
+    public static String forgotPasswordPage(Flash flash, String userId) {
+        String body = "<div class=\"auth-shell\"><div class=\"container px-0\"><div class=\"row justify-content-center\">"
+                + "<div class=\"col-12 col-md-8 col-lg-5\"><div class=\"card auth-card\"><div class=\"auth-content\">"
+                + "<h1 class=\"h4 mb-2\">Recover your account</h1>"
+                + "<p class=\"text-muted small mb-4\">Enter your User ID and the email address saved on your account. We’ll send you a secure reset link.</p>"
+                + post("/forgot-password",
+                    field("User ID", "userId", "text", userId, "required autocomplete=\"username\" autocapitalize=\"characters\"")
+                    + field("Account email", "email", "email", "", "required maxlength=\"120\" autocomplete=\"email\"")
+                    + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Send reset link</button>", "")
+                + "<div class=\"text-center mt-3\"><a class=\"small\" href=\"/\">Back to sign in</a></div>"
+                + "</div></div></div></div></div></div>";
+        return layout("Recover account", null, flash, body);
+    }
+
+    public static String resetPasswordPage(Flash flash, String token, boolean valid) {
+        String body = "<div class=\"auth-shell\"><div class=\"container px-0\"><div class=\"row justify-content-center\">"
+                + "<div class=\"col-12 col-md-8 col-lg-5\"><div class=\"card auth-card\"><div class=\"auth-content\">"
+                + "<h1 class=\"h4 mb-2\">Set a new password</h1>"
+                + (valid
+                    ? "<p class=\"text-muted small mb-4\">Choose a new password with 6–128 characters.</p>"
+                        + post("/reset-password",
+                            "<input type=\"hidden\" name=\"token\" value=\"" + esc(token) + "\">"
+                            + field("New password", "newPassword", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                            + field("Confirm new password", "confirm", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                            + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Reset password</button>", "")
+                    : "<p class=\"text-muted small mb-4\">Request a new link to continue.</p>")
+                + "<div class=\"text-center mt-3\"><a class=\"small\" href=\"/forgot-password\">Request reset link</a></div>"
+                + "</div></div></div></div></div></div>";
+        return layout("Reset password", null, flash, body);
+    }
+
+    private static void passwordTab(StringBuilder b, String action) {
+        b.append("<div class=\"card\" style=\"max-width:520px\"><div class=\"card-body p-4\">")
+         .append("<h2 class=\"h5\">Change password</h2><p class=\"text-muted small\">Use your current password to set a new one.</p>")
+         .append(post(action,
+                 field("Current password", "currentPassword", "password", "", "required autocomplete=\"current-password\"")
+                 + field("New password (6–128 characters)", "newPassword", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                 + field("Confirm new password", "confirm", "password", "", "required minlength=\"6\" maxlength=\"128\" autocomplete=\"new-password\"")
+                 + "<button class=\"btn btn-sacco w-100\" type=\"submit\">Update password</button>", ""))
+         .append("</div></div>");
     }
 
     // =====================================================================
@@ -212,14 +248,15 @@ public final class Views {
         String id = m.getUserId();
         double outstanding = store.outstandingFor(id);
         StringBuilder b = new StringBuilder();
-        b.append("<h1 class=\"h4 mb-1\">Member Dashboard</h1><p class=\"text-muted\">Welcome back, ")
-         .append(esc(m.getName())).append(" &middot; Member ID ").append(esc(id)).append("</p>")
+        b.append("<div class=\"page-heading\"><div><h1>Member dashboard</h1><p>Welcome back, ")
+         .append(esc(m.getName())).append(" · Member ID ").append(esc(id)).append("</p></div></div>")
          .append("<div class=\"row row-cols-1 row-cols-sm-3 g-3 mb-4\">")
          .append(stat("SAVINGS BALANCE", money(m.getCurrentContributionAmount()), "#0B6E4F"))
          .append(stat("OUTSTANDING LOAN", money(outstanding), "#F2B705"))
          .append(stat("MEMBERSHIP", m.isMembershipActive() ? "Active" : "Inactive", "#2563EB"))
          .append("</div>")
-         .append(tabs("/member", tab, new String[][] {{"savings", "My Savings"}, {"loans", "My Loans"}, {"apply", "Apply for a Loan"}, {"profile", "My Profile"}}));
+         .append(tabs("/member", tab, new String[][] {{"savings", "My Savings"}, {"loans", "My Loans"},
+             {"apply", "Apply for a Loan"}, {"profile", "My Profile"}, {"password", "Change Password"}}));
 
         if ("loans".equals(tab)) {
             List<Loan> loans = store.loansFor(id);
@@ -238,6 +275,8 @@ public final class Views {
             b.append("</tbody></table></div>");
         } else if ("profile".equals(tab)) {
             profileTab(b, m, "/member/profile");
+        } else if ("password".equals(tab)) {
+            passwordTab(b, "/member/password");
         } else if ("apply".equals(tab)) {
             b.append("<div class=\"card\" style=\"max-width:520px\"><div class=\"card-body p-4\"><h2 class=\"h5\">Loan Application</h2>")
              .append("<p class=\"text-muted small\">Group rules: <b>").append((int) Math.round(Loan.DEFAULT_INTEREST_RATE * 100))
@@ -282,25 +321,63 @@ public final class Views {
         DataStore store = DataStore.get();
         List<Loan> pending = store.pendingLoans();
         StringBuilder b = new StringBuilder();
-        b.append("<h1 class=\"h4 mb-1\">Treasurer Dashboard</h1><p class=\"text-muted\">Welcome back, ")
-         .append(esc(t.getName())).append(" &middot; Treasurer ID ").append(esc(t.getUserId())).append("</p>")
+        b.append("<div class=\"page-heading\"><div><h1>Treasurer dashboard</h1><p>Welcome back, ")
+         .append(esc(t.getName())).append(" · Treasurer ID ").append(esc(t.getUserId())).append("</p></div></div>")
          .append("<div class=\"row row-cols-2 row-cols-lg-4 g-3 mb-4\">")
          .append(stat("TOTAL MEMBERS", String.valueOf(store.memberCount()), "#2563EB"))
          .append(stat("GROUP SAVINGS", money(store.totalSavings()), "#0B6E4F"))
          .append(stat("LOANS OUTSTANDING", money(store.totalOutstanding()), "#F2B705"))
          .append(stat("PENDING REQUESTS", String.valueOf(pending.size()), "#C0392B"))
          .append("</div>")
-         .append(tabs("/treasurer", tab, new String[][] {{"contrib", "Record Contribution"}, {"requests", "Loan Requests"},
-             {"repay", "Loan Repayment"}, {"search", "Search Members"}, {"profile", "My Profile"}}));
+         .append(tabs("/treasurer", tab, t.isDefaultTreasurer()
+             ? new String[][] {{"contrib", "Record Contribution"}, {"requests", "Loan Requests"},
+                 {"repay", "Loan Repayment"}, {"search", "Search Members"}, {"treasurers", "Manage Treasurers"},
+                 {"profile", "My Profile"}, {"password", "Change Password"}}
+             : new String[][] {{"contrib", "Record Contribution"}, {"requests", "Loan Requests"},
+                 {"repay", "Loan Repayment"}, {"search", "Search Members"}, {"profile", "My Profile"},
+                 {"password", "Change Password"}}));
 
         switch (tab) {
             case "requests" -> requestsTab(b, t, pending);
             case "repay" -> repayTab(b, store, selectedMember);
             case "search" -> searchTab(b, t, searchBy, q);
+            case "treasurers" -> {
+                if (t.isDefaultTreasurer()) {
+                    treasurersTab(b, t, store.getTreasurers());
+                } else {
+                    contribTab(b, store, selectedMember);
+                }
+            }
             case "profile" -> profileTab(b, t, "/treasurer/profile");
+            case "password" -> passwordTab(b, "/treasurer/password");
             default -> contribTab(b, store, selectedMember);
         }
         return layout("Treasurer Dashboard", t, flash, b.toString());
+    }
+
+    private static void treasurersTab(StringBuilder b, Treasurer current, List<Treasurer> treasurers) {
+        b.append("<div class=\"page-heading\"><div><h2>Manage treasurers</h2>")
+         .append("<p>Remove access for treasurer accounts that are no longer needed.</p></div></div>")
+         .append("<div class=\"table-responsive card\"><table class=\"table table-striped align-middle mb-0\"><thead><tr>")
+         .append("<th>Treasurer ID</th><th>Name</th><th>Phone</th><th>Action</th></tr></thead><tbody>");
+        int removableCount = 0;
+        for (Treasurer treasurer : treasurers) {
+            if (treasurer.isDefaultTreasurer() || treasurer.getUserId().equalsIgnoreCase(current.getUserId())) {
+                continue;
+            }
+            removableCount++;
+            b.append("<tr><td>").append(esc(treasurer.getUserId())).append("</td><td>").append(esc(treasurer.getName()))
+             .append("</td><td>").append(contactLinks(treasurer.getPhoneContact())).append("</td><td>")
+             .append(post("/treasurer/delete-treasurer",
+                     "<input type=\"hidden\" name=\"treasurer\" value=\"" + esc(treasurer.getUserId()) + "\">"
+                     + "<button class=\"btn btn-outline-danger btn-sm\" type=\"submit\">Delete</button>",
+                     "onsubmit=\"return confirm('Delete this treasurer account? They will lose access immediately.')\""))
+             .append("</td></tr>");
+        }
+        if (removableCount == 0) {
+            b.append("<tr><td colspan=\"4\" class=\"text-center text-muted py-4\">There are no other treasurer accounts to manage.</td></tr>");
+        }
+        b.append("</tbody></table></div>");
     }
 
     private static String memberSelect(DataStore store, String tab, String selectedId) {
@@ -443,7 +520,7 @@ public final class Views {
          .append("<div class=\"col-12 col-sm-auto\"><button class=\"btn btn-sacco w-100\">Search</button></div></form>")
          .append("<p class=\"text-muted small\">").append(esc(note)).append("</p>")
          .append("<div class=\"table-responsive card\"><table class=\"table table-striped table-hover mb-0\"><thead><tr>")
-         .append("<th>Member ID</th><th>Name</th><th>Phone</th><th>Alternative Phone</th><th>Next of Kin</th><th>Savings</th><th>Loan Owed</th><th>Membership</th></tr></thead><tbody>");
+         .append("<th>Member ID</th><th>Name</th><th>Phone</th><th>Alternative Phone</th><th>Next of Kin</th><th>Savings</th><th>Loan Owed</th><th>Membership</th><th>Actions</th></tr></thead><tbody>");
         DataStore store = DataStore.get();
         for (Member m : results) {
             b.append("<tr><td>").append(esc(m.getUserId())).append("</td><td>").append(esc(m.getName())).append("</td><td>")
@@ -452,7 +529,12 @@ public final class Views {
              .append(m.getNextOfKinName().isEmpty() ? "-" : esc(m.getNextOfKinName()) + (m.getNextOfKinPhone().isEmpty() ? "" : " " + contactLinks(m.getNextOfKinPhone())))
              .append("</td><td>").append(esc(money(m.getCurrentContributionAmount())))
              .append("</td><td>").append(esc(money(store.outstandingFor(m.getUserId())))).append("</td><td>")
-             .append(m.isMembershipActive() ? "Active" : "Inactive").append("</td></tr>");
+             .append(m.isMembershipActive() ? "Active" : "Inactive").append("</td><td>")
+             .append(post("/treasurer/delete-member",
+                     "<input type=\"hidden\" name=\"member\" value=\"" + esc(m.getUserId()) + "\">"
+                     + "<button class=\"btn btn-outline-danger btn-sm\" type=\"submit\">Delete</button>",
+                     "onsubmit=\"return confirm('Permanently delete this member and all associated contribution and loan records? This cannot be undone.')\""))
+             .append("</td></tr>");
         }
         b.append("</tbody></table></div>");
     }

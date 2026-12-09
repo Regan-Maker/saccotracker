@@ -14,6 +14,7 @@ import java.util.List;
 public class Treasurer extends User {
 
     private static final long serialVersionUID = 1L;
+    public static final String DEFAULT_USER_ID = "T001";
 
     /**
      * Code a person must know to register as a Treasurer. Set the environment
@@ -38,6 +39,7 @@ public class Treasurer extends User {
 
     public String getTreasuryAccountId() { return treasuryAccountId; }
     public LocalDate getLastAuditDate() { return lastAuditDate; }
+    public boolean isDefaultTreasurer() { return DEFAULT_USER_ID.equalsIgnoreCase(getUserId()); }
 
     /** The largest loan the group guideline suggests for this member. */
     public double loanGuidelineFor(Member m) {

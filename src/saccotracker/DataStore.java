@@ -62,8 +62,12 @@ public class DataStore implements Serializable {
         if (pw == null || pw.length() < 6) {
             pw = "treasurer123";
         }
+        String email = System.getenv("DEFAULT_TREASURER_EMAIL");
+        if (email == null || email.isBlank()) {
+            email = "-";
+        }
         Treasurer t = new Treasurer(newTreasurerId(), "Default Treasurer", "0700000000",
-                "treasurer@sacco.local", User.hashPassword(pw), "TA-001");
+                email.trim(), User.hashPassword(pw), "TA-001");
         treasurers.add(t);
     }
 

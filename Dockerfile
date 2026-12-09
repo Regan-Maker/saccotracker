@@ -1,13 +1,15 @@
-# ---- build stage: compile the Java source ----
-FROM eclipse-temurin:21-jdk AS build
+# ---- build stage: compile and package the Java application ----
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
 COPY src ./src
-RUN mkdir out && javac -d out src/saccotracker/*.java
+RUN mvn -q package
 
 # ---- run stage: small Java runtime only ----
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/out ./out
+COPY --from=build /app/target/saccotracker.jar ./saccotracker.jar
 ENV PORT=10000
 EXPOSE 10000
-CMD ["java", "-Xmx300m", "-cp", "out", "saccotracker.Main"]
+CMD ["java", "-Xmx300m", "-jar", "saccotracker.jar"]

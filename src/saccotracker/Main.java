@@ -11,6 +11,8 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +30,8 @@ public class Main {
     /** One lock keeps the shared in-memory DataStore safe when several people use the site at once. */
     private static final Object LOCK = new Object();
     private static final long SESSION_MS = 8L * 60 * 60 * 1000;
+    private static final long RESET_TOKEN_MS = 30L * 60 * 1000;
+    private static final long RESET_REQUEST_COOLDOWN_MS = 60L * 1000;
     private static final int MAX_BODY = 64 * 1024;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -45,6 +49,9 @@ public class Main {
 
     private static final Map<String, Session> SESSIONS = new ConcurrentHashMap<>();
     private static final Map<String, Attempts> ATTEMPTS = new ConcurrentHashMap<>();
+    private record PasswordReset(String userId, long expiresAt) { }
+    private static final Map<String, PasswordReset> PASSWORD_RESETS = new ConcurrentHashMap<>();
+    private static final Map<String, Long> RESET_REQUESTS = new ConcurrentHashMap<>();
 
     public static void main(String[] args) throws IOException {
         DataStore.get();                                   // load saved records (or create the default treasurer)
@@ -94,6 +101,23 @@ public class Main {
         boolean post = "POST".equals(method);
 
         // ---- public pages ----
+        if (path.equals("/forgot-password") && !post) {
+            send(ex, 200, Views.forgotPasswordPage(null, q.getOrDefault("userId", "")), null);
+            return;
+        }
+        if (path.equals("/forgot-password") && post) {
+            doForgotPassword(ex, f);
+            return;
+        }
+        if (path.equals("/reset-password") && !post) {
+            String token = q.getOrDefault("token", "");
+            send(ex, 200, Views.resetPasswordPage(null, token, findPasswordReset(token) != null), null);
+            return;
+        }
+        if (path.equals("/reset-password") && post) {
+            doResetPassword(ex, f);
+            return;
+        }
         if (path.equals("/") && !post) {
             if (user != null) {
                 redirect(ex, user.dashboardPath(), null);
@@ -130,6 +154,8 @@ public class Main {
         if (user instanceof Member m) {
             if (path.equals("/member") && !post) {
                 send(ex, 200, Views.memberPage(m, q.getOrDefault("tab", "savings"), flash), null);
+            } else if (path.equals("/member/password") && post) {
+                changePassword(ex, session, sid, m, f, "/member?tab=password");
             } else if (path.equals("/member/apply") && post) {
                 memberApply(ex, session, m, f);
             } else if (path.equals("/member/profile") && post) {
@@ -141,6 +167,8 @@ public class Main {
             if (path.equals("/treasurer") && !post) {
                 send(ex, 200, Views.treasurerPage(t, q.getOrDefault("tab", "contrib"), q.get("m"),
                         q.getOrDefault("by", "name"), q.getOrDefault("q", "").trim(), flash), null);
+            } else if (post && path.equals("/treasurer/password")) {
+                changePassword(ex, session, sid, t, f, "/treasurer?tab=password");
             } else if (post && path.equals("/treasurer/profile")) {
                 updateProfile(ex, session, t, f, "/treasurer?tab=profile");
             } else if (post && path.equals("/treasurer/contribute")) {
@@ -204,6 +232,130 @@ public class Main {
         send(ex, 401, Views.loginPage(new Flash("danger", msg), "login", keep), null);
     }
 
+    private static void doForgotPassword(HttpExchange ex, Map<String, String> f) throws IOException {
+        String id = f.getOrDefault("userId", "").trim().toUpperCase();
+        String email = f.getOrDefault("email", "").trim();
+        if (!EmailService.isConfigured()) {
+            send(ex, 503, Views.forgotPasswordPage(new Flash("danger",
+                    "Password recovery is not available right now. Please contact the administrator."), id), null);
+            return;
+        }
+
+        User user = DataStore.get().findUser(id);
+        if (user != null && validEmail(user.getEmail()) && user.getEmail().equalsIgnoreCase(email)) {
+            long now = System.currentTimeMillis();
+            Long lastRequest = RESET_REQUESTS.get(user.getUserId());
+            if (lastRequest == null || now - lastRequest >= RESET_REQUEST_COOLDOWN_MS) {
+                String token = newToken();
+                String tokenHash = hashToken(token);
+                PASSWORD_RESETS.entrySet().removeIf(entry -> entry.getValue().expiresAt() <= now);
+                PASSWORD_RESETS.entrySet().removeIf(entry -> entry.getValue().userId().equals(user.getUserId()));
+                PASSWORD_RESETS.put(tokenHash, new PasswordReset(user.getUserId(), now + RESET_TOKEN_MS));
+                try {
+                    EmailService.sendPasswordReset(user.getEmail(), token);
+                    RESET_REQUESTS.put(user.getUserId(), now);
+                } catch (IllegalStateException e) {
+                    PASSWORD_RESETS.remove(tokenHash);
+                    System.err.println("Password reset email failed: " + e.getMessage());
+                    send(ex, 503, Views.forgotPasswordPage(new Flash("danger",
+                            "We could not send a reset email right now. Please try again later."), id), null);
+                    return;
+                }
+            }
+        }
+
+        send(ex, 200, Views.forgotPasswordPage(new Flash("success",
+                "If the User ID and email match an account, a password reset link has been sent."), id), null);
+    }
+
+    private static void doResetPassword(HttpExchange ex, Map<String, String> f) throws IOException {
+        String token = f.getOrDefault("token", "");
+        PasswordReset reset = findPasswordReset(token);
+        if (reset == null) {
+            send(ex, 400, Views.resetPasswordPage(new Flash("danger",
+                    "This reset link is invalid or has expired. Request a new one."), "", false), null);
+            return;
+        }
+
+        String password = f.getOrDefault("newPassword", "");
+        String confirm = f.getOrDefault("confirm", "");
+        if (password.length() < 6 || password.length() > 128) {
+            send(ex, 400, Views.resetPasswordPage(new Flash("danger",
+                    "Your password must be between 6 and 128 characters."), token, true), null);
+            return;
+        }
+        if (!password.equals(confirm)) {
+            send(ex, 400, Views.resetPasswordPage(new Flash("danger",
+                    "The two passwords do not match."), token, true), null);
+            return;
+        }
+
+        User user = DataStore.get().findUser(reset.userId());
+        if (user == null || !PASSWORD_RESETS.remove(hashToken(token), reset)) {
+            send(ex, 400, Views.resetPasswordPage(new Flash("danger",
+                    "This reset link is invalid or has expired. Request a new one."), "", false), null);
+            return;
+        }
+        user.changePassword(User.hashPassword(password));
+        DataStore.get().save();
+        PASSWORD_RESETS.entrySet().removeIf(entry -> entry.getValue().userId().equals(user.getUserId()));
+        revokeUserSessions(user.getUserId(), null);
+        RESET_REQUESTS.remove(user.getUserId());
+        send(ex, 200, Views.loginPage(new Flash("success",
+                "Your password has been reset. Sign in with your new password."),
+                "login", Map.of("userId", user.getUserId())), "SID=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
+    }
+
+    private static void changePassword(HttpExchange ex, Session session, String sid, User user,
+                                      Map<String, String> f, String back) throws IOException {
+        String current = f.getOrDefault("currentPassword", "");
+        String password = f.getOrDefault("newPassword", "");
+        String confirm = f.getOrDefault("confirm", "");
+        if (!user.checkPassword(current)) {
+            session.flash = new Flash("danger", "Your current password is incorrect.");
+        } else if (password.length() < 6 || password.length() > 128) {
+            session.flash = new Flash("danger", "Your new password must be between 6 and 128 characters.");
+        } else if (!password.equals(confirm)) {
+            session.flash = new Flash("danger", "The new passwords do not match.");
+        } else {
+            user.changePassword(User.hashPassword(password));
+            DataStore.get().save();
+            revokeUserSessions(user.getUserId(), sid);
+            session.flash = new Flash("success", "Your password has been changed.");
+        }
+        redirect(ex, back, null);
+    }
+
+    private static PasswordReset findPasswordReset(String token) {
+        if (token == null || token.isBlank()) {
+            return null;
+        }
+        PasswordReset reset = PASSWORD_RESETS.get(hashToken(token));
+        if (reset != null && reset.expiresAt() <= System.currentTimeMillis()) {
+            PASSWORD_RESETS.remove(hashToken(token), reset);
+            return null;
+        }
+        return reset;
+    }
+
+    private static String hashToken(String token) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
+    }
+
+    private static boolean validEmail(String email) {
+        return email != null && email.length() <= 120 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
+    }
+
+    private static void revokeUserSessions(String userId, String keepSid) {
+        SESSIONS.entrySet().removeIf(entry -> entry.getValue().userId.equals(userId)
+                && !entry.getKey().equals(keepSid));
+    }
+
     private static void doRegister(HttpExchange ex, Map<String, String> f) throws IOException {
         boolean treasurer = "Treasurer".equals(f.get("type"));
         String name = f.getOrDefault("name", "").trim().replaceAll("\\s+", " ");
@@ -246,13 +398,15 @@ public class Main {
             error = "The next of kin phone number is not valid.";
         } else if (!treasurer && !kinRaw.isEmpty() && kinName.isEmpty()) {
             error = "Please also enter the next of kin's name.";
-        } else if (!email.isEmpty() && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            error = "That email address does not look right.";
+        } else if (!validEmail(email)) {
+            error = "Enter a valid email address. It will be used for password recovery.";
         } else if (store.findByPhone(phone) != null) {
             error = "This phone number is already registered (User ID " + store.findByPhone(phone).getUserId()
                     + "). Please log in, or use a different number.";
         } else if (pass.length() < 6) {
             error = "Your password must have at least 6 characters.";
+        } else if (pass.length() > 128) {
+            error = "Your password cannot be longer than 128 characters.";
         } else if (!pass.equals(confirm)) {
             error = "The two passwords do not match.";
         }
@@ -305,8 +459,8 @@ public class Main {
             error = "The next of kin phone number is not valid.";
         } else if (u instanceof Member && !kinRaw.isEmpty() && kinName.isEmpty()) {
             error = "Please also enter the next of kin's name.";
-        } else if (!email.isEmpty() && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            error = "That email address does not look right.";
+        } else if (!validEmail(email)) {
+            error = "Enter a valid email address. It is required for password recovery.";
         } else if (email.length() > 120 || address.length() > 120 || kinName.length() > 80) {
             error = "One of the entries is too long.";
         } else if (other != null && !other.getUserId().equals(u.getUserId())) {

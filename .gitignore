@@ -1,6 +1,3 @@
-out/
+target/
 *.class
-*.ser
-.idea/
-nbproject/private/
 .DS_Store
