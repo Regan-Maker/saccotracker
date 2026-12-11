@@ -60,7 +60,7 @@ public class Main {
         if (env != null && !env.isBlank()) {
             port = Integer.parseInt(env.trim());
         }
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0",port), 0);
         server.createContext("/", Main::handle);
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
