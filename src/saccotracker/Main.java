@@ -72,6 +72,11 @@ public class Main {
     // =====================================================================
     private static void handle(HttpExchange ex) throws IOException {
         try {
+            if ("HEAD".equalsIgnoreCase(ex.getRequestMethod())) {
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+            return;
+        }
             String method = ex.getRequestMethod();
             String path = ex.getRequestURI().getPath();
             Map<String, String> query = parseForm(ex.getRequestURI().getRawQuery());
